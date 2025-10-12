@@ -6,7 +6,7 @@ A fast, concurrent CLI tool for injecting Azure Key Vault secrets into .env file
 
 ## Overview
 
-`kv-inject` reads environment template files containing Azure Key Vault references and replaces them with actual secret values. It's designed for securely populating environment files in CI/CD pipelines and local development environments.
+`kv-inject` reads environment template files containing Azure Key Vault references and replaces them with actual secret values.
 
 ## Features
 
