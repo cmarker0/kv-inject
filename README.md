@@ -11,8 +11,6 @@ A fast, concurrent CLI tool for injecting Azure Key Vault secrets into environme
 ## Features
 
 - ⚡ **Concurrent secret resolution** - Batched, parallel fetching from Azure Key Vault
-- 🔒 **Secure by default** - Output files written with 0600 permissions (owner read/write only)
-- 🎨 **Colored output** - Clear, colorful CLI feedback using ANSI escape codes
 - 📝 **Format preserving** - Maintains comments, empty lines, and formatting
 - 🌍 **Cross-platform** - Universal binaries for macOS, Windows, and Linux
 - 📦 **Self-contained binary** - No runtime dependencies required after build
