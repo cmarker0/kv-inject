@@ -11,8 +11,32 @@ permissions:
 
 jobs:
     build:
-        name: Build and Release
-        runs-on: macos-latest
+        name: Build ${{ matrix.platform }}
+        runs-on: ${{ matrix.os }}
+        strategy:
+            matrix:
+                include:
+                    - platform: darwin-universal
+                      os: macos-latest
+                      build_cmd: make darwin-universal
+                    - platform: darwin-arm64
+                      os: macos-latest
+                      build_cmd: make darwin-arm64
+                    - platform: darwin-amd64
+                      os: macos-latest
+                      build_cmd: make darwin-amd64
+                    - platform: linux-amd64
+                      os: ubuntu-latest
+                      build_cmd: make linux-amd64
+                    - platform: linux-arm64
+                      os: ubuntu-latest
+                      build_cmd: make linux-arm64
+                    - platform: windows-amd64
+                      os: ubuntu-latest
+                      build_cmd: make windows-amd64
+                    - platform: windows-arm64
+                      os: ubuntu-latest
+                      build_cmd: make windows-arm64
 
         steps:
             - name: Checkout code
@@ -33,11 +57,51 @@ jobs:
                   fi
                   echo "version=$VERSION" >> $GITHUB_OUTPUT
 
-            - name: Build binaries and create archives
-              run: make VERSION=${{ steps.version.outputs.version }} checksums
+            - name: Build ${{ matrix.platform }} binary
+              run: VERSION=${{ steps.version.outputs.version }} ${{ matrix.build_cmd }}
+
+            - name: Create archive
+              run: |
+                  cd dist
+                  if [[ "${{ matrix.platform }}" == windows-* ]]; then
+                    zip kv-inject-${{ steps.version.outputs.version }}-${{ matrix.platform }}.zip kv-inject-${{ matrix.platform }}.exe
+                  else
+                    tar -czf kv-inject-${{ steps.version.outputs.version }}-${{ matrix.platform }}.tar.gz kv-inject-${{ matrix.platform }}
+                  fi
+
+            - name: Upload build artifacts
+              uses: actions/upload-artifact@v4
+              with:
+                  name: binary-${{ matrix.platform }}
+                  path: dist/kv-inject-${{ steps.version.outputs.version }}-${{ matrix.platform }}.*
+
+    release:
+        name: Update Release
+        needs: build
+        runs-on: ubuntu-latest
+        if: startsWith(github.ref, 'refs/tags/')
+
+        steps:
+            - name: Get version from tag
+              id: version
+              run: |
+                  VERSION=${GITHUB_REF#refs/tags/}
+                  echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+            - name: Download all artifacts
+              uses: actions/download-artifact@v4
+              with:
+                  path: artifacts
+                  pattern: binary-*
+                  merge-multiple: true
+
+            - name: Generate checksums
+              run: |
+                  cd artifacts
+                  shasum -a 256 * > checksums.txt
+                  cat checksums.txt
 
             - name: Update Release with Assets
-              if: startsWith(github.ref, 'refs/tags/')
               env:
                   GH_TOKEN: ${{ github.token }}
               run: |
@@ -70,13 +134,8 @@ jobs:
                   \`\`\`
                   EOF
                   )"
-            - name: Update Release with Assets
-              if: startsWith(github.ref, 'refs/tags/')
-              env:
-                  GH_TOKEN: ${{ github.token }}
-              run: |
+
+                  # Upload built assets to the existing release
                   gh release upload ${{ steps.version.outputs.version }} \
-                    dist/*.tar.gz \
-                    dist/*.zip \
-                    dist/checksums.txt \
+                    artifacts/* \
                     --clobber
