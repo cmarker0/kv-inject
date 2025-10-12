@@ -117,28 +117,6 @@ az login
 kv-inject
 ```
 
-### CI/CD (GitHub Actions)
-
-```yaml
-- name: Azure Login
-  uses: azure/login@v1
-  with:
-    creds: ${{ secrets.AZURE_CREDENTIALS }}
-
-- name: Inject secrets
-  run: kv-inject --input .env.template --output .env
-```
-
-### CI/CD (Environment Variables)
-
-```bash
-export AZURE_CLIENT_ID="your-client-id"
-export AZURE_TENANT_ID="your-tenant-id"
-export AZURE_CLIENT_SECRET="your-client-secret"
-
-kv-inject
-```
-
 ## Required Azure Permissions
 
 The authenticated identity needs the following permissions on the Key Vault:
