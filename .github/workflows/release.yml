@@ -36,14 +36,19 @@ jobs:
             - name: Build binaries and create archives
               run: make VERSION=${{ steps.version.outputs.version }} checksums
 
-            - name: Create Release
+            - name: Update Release with Assets
               if: startsWith(github.ref, 'refs/tags/')
               env:
                   GH_TOKEN: ${{ github.token }}
               run: |
-                  gh release create ${{ steps.version.outputs.version }} \
-                    --title "${{ steps.version.outputs.version }}" \
-                    --notes "$(cat <<'EOF'
+                  # Get current release notes
+                  CURRENT_NOTES=$(gh release view ${{ steps.version.outputs.version }} --json body --jq .body)
+
+                  # Append installation instructions
+                  gh release edit ${{ steps.version.outputs.version }} \
+                    --notes "$(cat <<EOF
+                  ${CURRENT_NOTES}
+
                   ## Installation
 
                   ### macOS
@@ -62,13 +67,17 @@ jobs:
                   sudo mv kv-inject-linux-amd64 /usr/local/bin/kv-inject
                   \`\`\`
                   EOF
-                  )" \
+                  )"
+
+                  # Upload built assets to the existing release
+                  gh release upload ${{ steps.version.outputs.version }} \
                     dist/*.tar.gz \
                     dist/*.zip \
-                    dist/checksums.txt
+                    dist/checksums.txt \
+                    --clobber
 
-            - name: Upload artifacts
-              uses: actions/upload-artifact@v4
-              with:
-                  name: binaries
-                  path: dist/*
+            # - name: Upload artifacts
+            #   uses: actions/upload-artifact@v4
+            #   with:
+            #       name: binaries
+            #       path: dist/*
