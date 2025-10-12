@@ -16,41 +16,6 @@ A fast, concurrent CLI tool for injecting Azure Key Vault secrets into environme
 - 📦 **Self-contained binary** - No runtime dependencies required after build
 - 🛠️ **Easy to use** - Simple CLI with sensible defaults and configurable options
 
-## Installation
-
-### macOS
-
-Download the universal binary (works on both Intel and Apple Silicon):
-
-```bash
-# Download from latest release
-curl -L https://github.com/YOUR_USERNAME/kv-inject/releases/latest/download/kv-inject-VERSION-darwin-universal.tar.gz -o kv-inject.tar.gz
-
-# Extract and install
-tar -xzf kv-inject.tar.gz
-sudo mv kv-inject-darwin-universal /usr/local/bin/kv-inject
-chmod +x /usr/local/bin/kv-inject
-```
-
-### Windows (PowerShell)
-
-```powershell
-# Download from releases page and add to your PATH
-# https://github.com/YOUR_USERNAME/kv-inject/releases
-```
-
-### Linux
-
-```bash
-# Download from latest release
-curl -L https://github.com/YOUR_USERNAME/kv-inject/releases/latest/download/kv-inject-VERSION-linux-amd64.tar.gz -o kv-inject.tar.gz
-
-# Extract and install
-tar -xzf kv-inject.tar.gz
-sudo mv kv-inject-linux-amd64 /usr/local/bin/kv-inject
-chmod +x /usr/local/bin/kv-inject
-```
-
 ## Usage
 
 ### Basic Usage
