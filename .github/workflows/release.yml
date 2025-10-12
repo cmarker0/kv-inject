@@ -104,7 +104,7 @@ jobs:
                   shasum -a 256 * > checksums.txt
                   cat checksums.txt
 
-            - name: Update Release with Assets
+            - name: Update Release Installation Instructions and Assets
               env:
                   GH_TOKEN: ${{ github.token }}
               run: |
