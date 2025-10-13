@@ -1,5 +1,5 @@
 # Stage 1: Build the Go binary using Makefile
-FROM golang:1.21-alpine AS builder
+FROM golang:1.25-alpine AS builder
 
 # Install make
 RUN apk add --no-cache make
