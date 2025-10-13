@@ -1,10 +1,12 @@
-.PHONY: all build clean install test darwin-universal darwin-arm64 darwin-amd64 windows-amd64 windows-arm64 linux-amd64 linux-arm64 checksums archives
+.PHONY: all build clean install test darwin-universal darwin-arm64 darwin-amd64 windows-amd64 windows-arm64 linux-amd64 linux-arm64 checksums archives docker-build docker-run
 
 # Variables
 BINARY_NAME=kv-inject
 VERSION?=dev
 DIST_DIR=./dist
 LDFLAGS=-s -w
+DOCKER_IMAGE?=kv-inject
+DOCKER_TAG?=latest
 
 # Default target
 all: clean build
@@ -91,6 +93,15 @@ dev:
 	@echo "Building for local development..."
 	@go build -o $(BINARY_NAME) .
 
+# Docker targets
+docker-build:
+	@echo "Building Docker image $(DOCKER_IMAGE):$(DOCKER_TAG)..."
+	@docker build -t $(DOCKER_IMAGE):$(DOCKER_TAG) .
+
+docker-run:
+	@echo "Running Docker container..."
+	@docker run --rm -it $(DOCKER_IMAGE):$(DOCKER_TAG)
+
 # Display help
 help:
 	@echo "Available targets:"
@@ -112,10 +123,18 @@ help:
 	@echo "  linux-amd64      - Linux x64"
 	@echo "  linux-arm64      - Linux ARM64"
 	@echo ""
+	@echo "Docker targets:"
+	@echo "  docker-build     - Build Docker image"
+	@echo "  docker-run       - Run Docker container"
+	@echo ""
 	@echo "Environment variables:"
 	@echo "  VERSION          - Version string for archives (default: dev)"
+	@echo "  DOCKER_IMAGE     - Docker image name (default: kv-inject)"
+	@echo "  DOCKER_TAG       - Docker image tag (default: latest)"
 	@echo ""
 	@echo "Examples:"
 	@echo "  make build"
 	@echo "  make VERSION=v1.0.0 checksums"
 	@echo "  make install"
+	@echo "  make docker-build"
+	@echo "  make DOCKER_IMAGE=myrepo/kv-inject DOCKER_TAG=v1.0.0 docker-build"

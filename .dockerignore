@@ -1,0 +1,33 @@
+# Build artifacts
+dist/
+kv-inject
+*.exe
+
+# Git
+.git/
+.gitignore
+
+# CI/CD
+.github/
+
+# Documentation
+*.md
+!go.mod
+!go.sum
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Test files
+*_test.go
+
+# Environment files
+.env
+.env.*
+
+# Misc
+LICENSE

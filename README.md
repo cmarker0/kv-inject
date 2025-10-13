@@ -16,6 +16,16 @@ A fast, concurrent CLI tool for injecting Azure Key Vault secrets into .env file
 - 📦 **Self-contained binary** - No runtime dependencies required after build
 - 🛠️ **Easy to use** - Simple CLI with sensible defaults and configurable options
 
+## Installation
+
+### Pre-built Binaries
+
+Download the latest release from the [Releases](https://github.com/cmarker0/kv-inject/releases) page.
+
+### Homebrew (macOS)
+
+*Coming Soon*
+
 ## Usage
 
 ### Basic Usage
