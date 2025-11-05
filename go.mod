@@ -1,12 +1,13 @@
 module kv-inject
 
-go 1.25.2
+go 1.23
 
 require (
 	github.com/Azure/azure-sdk-for-go/sdk/azcore v1.9.1
 	github.com/Azure/azure-sdk-for-go/sdk/azidentity v1.5.1
 	github.com/Azure/azure-sdk-for-go/sdk/security/keyvault/azsecrets v1.1.0
 	github.com/spf13/cobra v1.8.0
+	golang.org/x/term v0.16.0
 )
 
 require (

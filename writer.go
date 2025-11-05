@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"strings"
 )
@@ -31,8 +32,11 @@ func ReplaceReferences(lines []*EnvLine, results []*ResolveResult) error {
 }
 
 func WriteEnvFile(filename string, lines []*EnvLine) error {
-	var builder strings.Builder
+	if filename == "-" {
+		return WriteEnvWriter(os.Stdout, lines)
+	}
 
+	var builder strings.Builder
 	for _, line := range lines {
 		switch line.Type {
 		case LineTypeEmpty, LineTypeComment:
@@ -45,4 +49,20 @@ func WriteEnvFile(filename string, lines []*EnvLine) error {
 
 	// Write with secure permissions (0600 = rw-------)
 	return os.WriteFile(filename, []byte(builder.String()), 0600)
+}
+
+func WriteEnvWriter(writer io.Writer, lines []*EnvLine) error {
+	for _, line := range lines {
+		var output string
+		switch line.Type {
+		case LineTypeEmpty, LineTypeComment:
+			output = line.OriginalLine
+		case LineTypeKeyValue:
+			output = fmt.Sprintf("%s=%s", line.Key, line.Value)
+		}
+		if _, err := fmt.Fprintln(writer, output); err != nil {
+			return err
+		}
+	}
+	return nil
 }

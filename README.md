@@ -48,6 +48,29 @@ kv-inject --input .env.production.template --output .env.production
 kv-inject --concurrency 10
 ```
 
+### Piping Support
+
+Use `-` for input/output to enable piping:
+
+```bash
+# Read from stdin, write to stdout
+cat .env.template | kv-inject -i - -o - > .env
+
+# Pipe output to another command
+kv-inject -o - | grep -v "^#" > .env.clean
+
+# Read from stdin
+echo "SECRET=kv://my-vault.secret.my-secret" | kv-inject -i - -o .env
+
+# Chain with other tools
+cat .env.template | kv-inject -i - -o - | docker run -i --rm myimage
+```
+
+When output is piped or redirected:
+- Status messages are suppressed (only errors go to stderr)
+- ANSI color codes are automatically disabled
+- Clean output suitable for further processing
+
 ### Full Options
 
 ```bash
@@ -61,8 +84,8 @@ Usage:
   kv-inject [flags]
 
 Flags:
-  -i, --input string       Input .env template file (default ".env.template")
-  -o, --output string      Output .env file (default ".env")
+  -i, --input string       Input .env template file (use '-' for stdin) (default ".env.template")
+  -o, --output string      Output .env file (use '-' for stdout) (default ".env")
       --concurrency int    Number of concurrent batches (default 5)
   -h, --help              help for kv-inject
 ```
@@ -138,7 +161,7 @@ The authenticated identity needs the following permissions on the Key Vault:
 
 ### Prerequisites
 
-- Go 1.25.2 or later
+- Go 1.23 or later
 - Azure CLI (for local authentication)
 
 ### Build from Source

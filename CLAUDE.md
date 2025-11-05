@@ -79,23 +79,28 @@ The codebase follows a pipeline architecture with four main stages:
 - Replaces Key Vault references with resolved values
 - Preserves original file formatting (comments, empty lines, whitespace)
 - Writes output with secure file permissions (0600 = owner read/write only)
+- Supports writing to stdout via `WriteEnvWriter()` for piping workflows
 
 ### 4. **Main** (`main.go`)
 
 - CLI built with Cobra framework
 - Default flags: `--input .env.template`, `--output .env`, `--concurrency 5`
 - Colored output using ANSI escape codes (defined in `colors.go`)
+- Supports `-` for stdin/stdout to enable piping workflows
+- Suppresses status messages when writing to stdout
 - Flow: Parse → Extract → Resolve → Replace → Write
 
 ## Color Output
 
-The CLI uses ANSI escape codes for colored terminal output (no external dependencies). Common color functions are in `colors.go`:
+The CLI uses ANSI escape codes for colored terminal output. Common color functions are in `colors.go`:
 
 - `Green()/BoldGreen()` - Success messages
 - `Red()/BoldRed()` - Errors
 - `Yellow()` - Warnings and references
 - `Blue()/BoldBlue()` - File paths
 - `Cyan()` - Informational messages
+
+**Terminal detection:** Colors are automatically disabled when output is piped or redirected (using `golang.org/x/term.IsTerminal()`). The `InitColors()` function is called at startup to detect if stdout is a terminal.
 
 ## CI/CD
 
@@ -131,3 +136,25 @@ The parser/writer design ensures:
 - Original line formatting is preserved (including trailing whitespace)
 - Comments and empty lines pass through unchanged
 - Only values matching Key Vault references are modified
+
+### Piping Support
+
+The tool supports Unix-style piping for integration with other commands:
+
+**Parser (`parser.go`):**
+- `ParseEnvFile()` accepts `-` as filename to read from stdin
+- Internally uses `ParseEnvReader()` which accepts any `io.Reader`
+
+**Writer (`writer.go`):**
+- `WriteEnvFile()` accepts `-` as filename to write to stdout
+- `WriteEnvWriter()` writes to any `io.Writer` for flexible output
+
+**Main (`main.go`):**
+- Detects when `--output -` is used and suppresses status messages
+- Only errors are written to stderr when piping
+- Colors are disabled via `InitColors()` when not a terminal
+
+Example usage:
+```bash
+cat .env.template | kv-inject -i - -o - | grep -v "^#"
+```

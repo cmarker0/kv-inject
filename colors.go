@@ -1,5 +1,11 @@
 package main
 
+import (
+	"os"
+
+	"golang.org/x/term"
+)
+
 // ANSI color codes for terminal output
 const (
 	// Reset
@@ -36,8 +42,19 @@ const (
 	ColorBgWhite   = "\033[47m"
 )
 
-// Colorize wraps text with color codes
+// Global flag to control color output
+var colorsEnabled = true
+
+// InitColors determines if colors should be enabled based on terminal detection
+func InitColors() {
+	colorsEnabled = term.IsTerminal(int(os.Stdout.Fd()))
+}
+
+// Colorize wraps text with color codes (only if colors are enabled)
 func Colorize(color, text string) string {
+	if !colorsEnabled {
+		return text
+	}
 	return color + text + ColorReset
 }
 

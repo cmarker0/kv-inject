@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"io"
 	"os"
 	"regexp"
 	"strings"
@@ -36,14 +37,24 @@ type KVReference struct {
 var kvReferencePattern = regexp.MustCompile(`^kv://([a-zA-Z0-9-]+)\.secret\.([a-zA-Z0-9-]+)(?:\.([a-zA-Z0-9-]+))?$`)
 
 func ParseEnvFile(filename string) ([]*EnvLine, error) {
-	file, err := os.Open(filename)
-	if err != nil {
-		return nil, err
+	var reader io.Reader
+	if filename == "-" {
+		reader = os.Stdin
+	} else {
+		file, err := os.Open(filename)
+		if err != nil {
+			return nil, err
+		}
+		defer file.Close()
+		reader = file
 	}
-	defer file.Close()
 
+	return ParseEnvReader(reader)
+}
+
+func ParseEnvReader(reader io.Reader) ([]*EnvLine, error) {
 	var lines []*EnvLine
-	scanner := bufio.NewScanner(file)
+	scanner := bufio.NewScanner(reader)
 	lineNum := 0
 
 	for scanner.Scan() {
